@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chez Dalanda CRM - Gestion Boutique Cosmétiques</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #4a3e3d;
+            --color-secondary: #c2a688;
+            --color-light: #f5f1ed;
+            --color-white: #ffffff;
+            --color-text: #3d3d3d;
+            --color-success: #27ae60;
+            --color-warning: #f39c12;
+            --color-danger: #e74c3c;
+            --color-info: #3498db;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--color-light);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #2d2824 100%);
+            color: var(--color-white);
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .sidebar-header .logo {
+            font-size: 28px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 15px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--color-white);
+        }
+
+        .nav-link.active {
+            background-color: var(--color-secondary);
+            color: var(--color-primary);
+            border-color: var(--color-secondary);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 220px;
+                padding: 20px 15px;
+            }
+            .main-content {
+                margin-left: 220px;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+            }
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+            .nav-item {
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            color: var(--color-primary);
+        }
+
+        .page-header-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--color-white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--color-text);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .btn-primary:hover {
+            background-color: #3d3531;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: var(--color-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #a88f6f;
+            transform: scale(1.02);
+        }
+
+        .btn-success {
+            background-color: var(--color-success);
+            color: var(--color-white);
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .btn-danger {
+            background-color: var(--color-danger);
+            color: var(--color-white);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-info {
+            background-color: var(--color-info);
+            color: var(--color-white);
+        }
+
+        .btn-info:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--color-secondary);
+            box-shadow: 0 0 0 3px rgba(194, 166, 136, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 8px;
+            background: var(--color-white);
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background-color: var(--color-light);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-rupture {
+            background-color: #ffe5e5;
+            color: var(--color-danger);
+        }
+
+        .badge-faible {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-ok {
+            background-color: #d4edda;
+            color: var(--color-success);
+        }
+
+        .badge-vip {
+            background-color: #e8d5f2;
+            color: #6f42c1;
+        }
+
+        .badge-fidele {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+
+        .badge-reguliere {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-nouvelle {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--color-white);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            color: var(--color-primary);
+        }
+
+        .close-btn {
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--color-primary);
+        }
+
+        .alert {
+            background-color: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border-left-color: var(--color-danger);
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-left-color: var(--color-success);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input,
+        .search-bar select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-bar .btn {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .page-header h2 {
+                font-size: 22px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .actions .btn {
+            margin: 0;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            border: 1px solid var(--color-success);
+            color: var(--color-success);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .whatsapp-button {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .whatsapp-button:hover {
+            background-color: #1fb858;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">💄</div>
+                <h1>Chez Dalanda</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-page="dashboard">
+                            📊 Tableau de bord
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-page="ventes">
+                            🛍️ Nouvelle Vente
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-page="produits">
+                            📦 Catalogue Produits
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-page="clientes">
+                            👥 Répertoire Clientes
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-page="marketing">
+                            📱 Marketing WhatsApp
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-page="statistiques">
+                            📈 Statistiques & Graphiques
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div id="dashboard" class="page">
+                <div class="page-header">
+                    <h2>📊 Tableau de Bord</h2>
+                    <div class="page-header-info">
+                        <span id="current-date"></span>
+                    </div>
+                </div>
+
+                <div id="alerts-container"></div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Gains Aujourd'hui</span>
+                            <span class="card-icon">💰</span>
+                        </div>
+                        <div class="card-value" id="today-revenue">0 GNF</div>
+                        <div class="card-subtitle">depuis 00:00</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Gains ce Mois</span>
+                            <span class="card-icon">📅</span>
+                        </div>
+                        <div class="card-value" id="month-revenue">0 GNF</div>
+                        <div class="card-subtitle" id="month-subtitle">en cours</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Total Clientes</span>
+                            <span class="card-icon">👥</span>
+                        </div>
+                        <div class="card-value" id="total-customers">0</div>
+                        <div class="card-subtitle" id="customers-subtitle">dont VIP</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Stocks Critiques</span>
+                            <span class="card-icon">⚠️</span>
+                        </div>
+                        <div class="card-value" id="critical-stocks">0</div>
+                        <div class="card-subtitle">à réapprovisionner</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">5 Dernières Ventes</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="latest-sales-table">
+                            <thead>
+                                <tr>
+                                    <th>N° Vente</th>
+                                    <th>Cliente</th>
+                                    <th>Produit</th>
+                                    <th>Quantité</th>
+                                    <th>Total</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="latest-sales-body">
+                                <tr>
+                                    <td colspan="6" class="text-center">Aucune vente enregistrée</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ventes" class="page hidden">
+                <div class="page-header">
+                    <h2>🛍️ Enregistrer une Vente</h2>
+                </div>
+
+                <div id="sales-success-message" class="success-message"></div>
+
+                <div class="card">
+                    <form id="sales-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sale-cliente">Cliente *</label>
+                                <select id="sale-cliente" required>
+                                    <option value="">-- Sélectionner une cliente --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sale-product">Produit *</label>
+                                <select id="sale-product" required>
+                                    <option value="">-- Sélectionner un produit --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sale-quantity">Quantité *</label>
+                                <input type="number" id="sale-quantity" min="1" placeholder="Quantité" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sale-unit-price">Prix Unitaire (GNF)</label>
+                                <input type="number" id="sale-unit-price" placeholder="Calculé automatiquement" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sale-total">Total (GNF)</label>
+                            <input type="number" id="sale-total" placeholder="0" readonly style="font-size: 18px; font-weight: bold; color: var(--color-primary);">
+                        </div>
+
+                        <button type="submit" class="btn btn-success" style="width: 100%; font-size: 16px;">
+                            ✓ Valider la Vente
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="produits" class="page hidden">
+                <div class="page-header">
+                    <h2>📦 Catalogue Produits</h2>
+                    <button class="btn btn-primary" id="add-product-btn">+ Ajouter un Produit</button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="product-search" placeholder="Rechercher un produit...">
+                    <select id="category-filter">
+                        <option value="">Toutes les catégories</option>
+                        <option value="Savons">Savons</option>
+                        <option value="Cosmétiques">Cosmétiques</option>
+                        <option value="Soin Corps">Soin Corps</option>
+                        <option value="Cheveux">Cheveux</option>
+                        <option value="Parfums">Parfums</option>
+                        <option value="Coffrets">Coffrets</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Nom</th>
+                                <th>Catégorie</th>
+                                <th>Prix (GNF)</th>
+                                <th>Stock Actuel</th>
+                                <th>Stock Min.</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-body">
+                            <tr>
+                                <td colspan="8" class="text-center">Aucun produit enregistré</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="clientes" class="page hidden">
+                <div class="page-header">
+                    <h2>👥 Répertoire Clientes</h2>
+                    <button class="btn btn-primary" id="add-customer-btn">+ Ajouter une Cliente</button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="customer-search" placeholder="Rechercher une cliente...">
+                    <select id="status-filter">
+                        <option value="">Tous les statuts</option>
+                        <option value="VIP">VIP</option>
+                        <option value="Fidèle">Fidèle</option>
+                        <option value="Régulière">Régulière</option>
+                        <option value="Nouvelle">Nouvelle</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="customers-table">
+                        <thead>
+                            <tr>
+                                <th>Nom/Prénom</th>
+                                <th>Téléphone</th>
+                                <th>Quartier</th>
+                                <th>Total Dépensé</th>
+                                <th>Nb. Achats</th>
+                                <th>Statut</th>
+                                <th>Produit Préféré</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-body">
+                            <tr>
+                                <td colspan="8" class="text-center">Aucune cliente enregistrée</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="marketing" class="page hidden">
+                <div class="page-header">
+                    <h2>📱 Marketing WhatsApp</h2>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="marketing-search" placeholder="Rechercher une cliente...">
+                    <select id="marketing-status-filter">
+                        <option value="">Tous les statuts</option>
+                        <option value="VIP">VIP</option>
+                        <option value="Fidèle">Fidèle</option>
+                        <option value="Régulière">Régulière</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="marketing-table">
+                        <thead>
+                            <tr>
+                                <th>Nom/Prénom</th>
+                                <th>Téléphone</th>
+                                <th>Statut</th>
+                                <th>Produit Préféré</th>
+                                <th>Dernière Vente</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marketing-body">
+                            <tr>
+                                <td colspan="6" class="text-center">Aucune cliente enregistrée</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="statistiques" class="page hidden">
+                <div class="page-header">
+                    <h2>📈 Statistiques & Graphiques</h2>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                    <div class="card">
+                        <div class="chart-title">Évolution des Ventes (Derniers 12 Mois)</div>
+                        <canvas id="sales-chart" height="200"></canvas>
+                    </div>
+
+                    <div class="card">
+                        <div class="chart-title">Catégories les Plus Vendues</div>
+                        <canvas id="categories-chart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="chart-title">Statistiques Globales</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                        <div>
+                            <p style="font-size: 12px; color: #999; margin-bottom: 5px;">Total des Ventes</p>
+                            <p style="font-size: 24px; font-weight: bold; color: var(--color-primary);" id="stat-total-sales">0 GNF</p>
+                        </div>
+                        <div>
+                            <p style="font-size: 12px; color: #999; margin-bottom: 5px;">Nombre de Ventes</p>
+                            <p style="font-size: 24px; font-weight: bold; color: var(--color-primary);" id="stat-total-count">0</p>
+                        </div>
+                        <div>
+                            <p style="font-size: 12px; color: #999; margin-bottom: 5px;">Ticket Moyen</p>
+                            <p style="font-size: 24px; font-weight: bold; color: var(--color-primary);" id="stat-avg-ticket">0 GNF</p>
+                        </div>
+                        <div>
+                            <p style="font-size: 12px; color: #999; margin-bottom: 5px;">Cliente Meilleure Dépensière</p>
+                            <p style="font-size: 16px; font-weight: bold; color: var(--color-primary);" id="stat-best-customer">--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Ajouter un Produit</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="product-form">
+                <div class="form-group">
+                    <label for="product-reference">Référence *</label>
+                    <input type="text" id="product-reference" placeholder="Ex: SAV001" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-name">Nom *</label>
+                    <input type="text" id="product-name" placeholder="Ex: Savon Naturel Karité" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-category">Catégorie *</label>
+                    <select id="product-category" required>
+                        <option value="">-- Sélectionner --</option>
+                        <option value="Savons">Savons</option>
+                        <option value="Cosmétiques">Cosmétiques</option>
+                        <option value="Soin Corps">Soin Corps</option>
+                        <option value="Cheveux">Cheveux</option>
+                        <option value="Parfums">Parfums</option>
+                        <option value="Coffrets">Coffrets</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-price">Prix (GNF) *</label>
+                    <input type="number" id="product-price" placeholder="0" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-stock">Stock Actuel *</label>
+                    <input type="number" id="product-stock" placeholder="0" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-min-stock">Stock Minimum *</label>
+                    <input type="number" id="product-min-stock" placeholder="5" min="0" required>
+                </div>
+
+                <button type="submit" class="btn btn-success" style="width: 100%;">✓ Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customer-modal-title">Ajouter une Cliente</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="customer-form">
+                <div class="form-group">
+                    <label for="customer-name">Nom/Prénom *</label>
+                    <input type="text" id="customer-name" placeholder="Ex: Aïssatou Diallo" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customer-phone">Téléphone *</label>
+                    <input type="tel" id="customer-phone" placeholder="Ex: +224 620 12 34 56" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customer-quarter">Quartier</label>
+                    <input type="text" id="customer-quarter" placeholder="Ex: Kaloum">
+                </div>
+
+                <div class="form-group">
+                    <label for="customer-preferred-product">Produit Préféré</label>
+                    <select id="customer-preferred-product">
+                        <option value="">-- Sélectionner --</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-success" style="width: 100%;">✓ Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="stock-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Modifier le Stock</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="stock-form">
+                <div class="form-group">
+                    <label for="stock-product-name">Produit</label>
+                    <input type="text" id="stock-product-name" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="stock-current">Stock Actuel</label>
+                    <input type="number" id="stock-current" placeholder="0" min="0" required>
+                </div>
+
+                <button type="submit" class="btn btn-success" style="width: 100%;">✓ Mettre à Jour</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
